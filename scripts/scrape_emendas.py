@@ -22,6 +22,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "venv" / "lib" / "python3.
 
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
+# Import S3 helper (optional, only if configured)
+try:
+    from s3_helper import upload_scraped_emenda
+    S3_ENABLED = os.getenv('TATU_S3_ENABLED', 'false').lower() == 'true'
+except ImportError:
+    S3_ENABLED = False
+    print("[WARN] S3 helper not available, files will only be saved locally")
+
 # Diretório base do projeto
 BASE_DIR = Path(__file__).parent.parent
 DATA_DIR = BASE_DIR / "data" / "raw" / "transparencia" / "emendas_detalhes"
@@ -649,6 +657,15 @@ async def main():
         with open(html_file, "w", encoding="utf-8") as f:
             f.write(html_content)
         print(f"[SAVED] {html_file}")
+
+        # Upload para S3 se configurado
+        if S3_ENABLED:
+            print("\n[S3] Uploading to S3...")
+            try:
+                upload_scraped_emenda(codigo_emenda, DATA_DIR)
+                print("[S3] Upload complete!")
+            except Exception as e:
+                print(f"[S3 ERROR] Failed to upload: {e}")
 
         # Relatório
         print("\n" + "="*60)
