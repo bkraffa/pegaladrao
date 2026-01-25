@@ -14,6 +14,7 @@ Usage:
 import asyncio
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from datetime import datetime
@@ -41,6 +42,61 @@ BATCH_DIR = BASE_DIR / "data" / "batch_progress"
 
 SCRAPED_DIR.mkdir(parents=True, exist_ok=True)
 BATCH_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def download_emendas_from_s3():
+    """Download emendas files from S3 if they don't exist locally."""
+    if not S3_ENABLED:
+        return False
+
+    emendas_dir = DATA_DIR / "raw" / "transparencia" / "emendas"
+    emendas_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        import boto3
+        import gzip
+
+        s3 = boto3.client('s3')
+        bucket = os.environ.get('TATU_S3_BUCKET')
+
+        if not bucket:
+            print("[WARN] TATU_S3_BUCKET not set, skipping S3 download")
+            return False
+
+        print("[INFO] Downloading emendas files from S3...")
+
+        # Download compressed files
+        years = [2022, 2023, 2024, 2025]
+        for year in years:
+            s3_key = f"raw/transparencia/emendas/emendas_{year}_20260120_111555.json.gz"
+            local_gz = emendas_dir / f"emendas_{year}.json.gz"
+            local_json = emendas_dir / f"emendas_{year}.json"
+
+            # Skip if already exists
+            if local_json.exists():
+                continue
+
+            try:
+                # Download from S3
+                print(f"  - Downloading emendas_{year}...")
+                s3.download_file(bucket, s3_key, str(local_gz))
+
+                # Decompress
+                with gzip.open(local_gz, 'rb') as f_in:
+                    with open(local_json, 'wb') as f_out:
+                        f_out.write(f_in.read())
+
+                # Remove compressed file
+                local_gz.unlink()
+                print(f"  ✓ Downloaded and decompressed emendas_{year}.json")
+            except Exception as e:
+                print(f"  ✗ Failed to download emendas_{year}: {e}")
+
+        print("[INFO] Emendas files ready")
+        return True
+    except Exception as e:
+        print(f"[ERROR] Failed to download from S3: {e}")
+        return False
 
 
 class BatchScraper:
@@ -299,6 +355,9 @@ async def main():
     parser.add_argument('--resume', type=str, help='Resume batch from progress file (batch ID or file path)')
 
     args = parser.parse_args()
+
+    # Download emendas from S3 if needed
+    download_emendas_from_s3()
 
     # Create or resume batch
     batch_id = None
