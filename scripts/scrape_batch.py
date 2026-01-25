@@ -65,32 +65,55 @@ def download_emendas_from_s3():
 
         print("[INFO] Downloading emendas files from S3...")
 
-        # Download compressed files
-        years = [2022, 2023, 2024, 2025]
-        for year in years:
-            s3_key = f"raw/transparencia/emendas/emendas_{year}_20260120_111555.json.gz"
-            local_gz = emendas_dir / f"emendas_{year}.json.gz"
-            local_json = emendas_dir / f"emendas_{year}.json"
+        # List all emendas files in S3
+        try:
+            response = s3.list_objects_v2(
+                Bucket=bucket,
+                Prefix='raw/transparencia/emendas/emendas_'
+            )
 
-            # Skip if already exists
-            if local_json.exists():
-                continue
+            if 'Contents' not in response:
+                print("[WARN] No emendas files found in S3")
+                return False
 
-            try:
-                # Download from S3
-                print(f"  - Downloading emendas_{year}...")
-                s3.download_file(bucket, s3_key, str(local_gz))
+            # Download each file
+            for obj in response['Contents']:
+                s3_key = obj['Key']
+                filename = Path(s3_key).name
 
-                # Decompress
-                with gzip.open(local_gz, 'rb') as f_in:
-                    with open(local_json, 'wb') as f_out:
-                        f_out.write(f_in.read())
+                # Extract year from filename (e.g., emendas_2024_timestamp.json.gz)
+                if not filename.startswith('emendas_'):
+                    continue
 
-                # Remove compressed file
-                local_gz.unlink()
-                print(f"  ✓ Downloaded and decompressed emendas_{year}.json")
-            except Exception as e:
-                print(f"  ✗ Failed to download emendas_{year}: {e}")
+                parts = filename.split('_')
+                if len(parts) < 2:
+                    continue
+
+                year = parts[1]
+                local_gz = emendas_dir / filename
+                local_json = emendas_dir / f"emendas_{year}.json"
+
+                # Skip if already exists
+                if local_json.exists():
+                    continue
+
+                try:
+                    # Download from S3
+                    print(f"  - Downloading {filename}...")
+                    s3.download_file(bucket, s3_key, str(local_gz))
+
+                    # Decompress
+                    with gzip.open(local_gz, 'rb') as f_in:
+                        with open(local_json, 'wb') as f_out:
+                            f_out.write(f_in.read())
+
+                    # Remove compressed file
+                    local_gz.unlink()
+                    print(f"  ✓ Downloaded and decompressed emendas_{year}.json")
+                except Exception as e:
+                    print(f"  ✗ Failed to download {filename}: {e}")
+        except Exception as e:
+            print(f"  ✗ Failed to list S3 objects: {e}")
 
         print("[INFO] Emendas files ready")
         return True
