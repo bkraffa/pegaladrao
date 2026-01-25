@@ -24,7 +24,7 @@ class DecimalEncoder(json.JSONEncoder):
 
 def get_table():
     dynamodb = boto3.resource("dynamodb")
-    return dynamodb.Table(os.environ.get("GRAPH_TABLE", "pegaladrao-graph"))
+    return dynamodb.Table(os.environ.get("GRAPH_TABLE", "tatu-graph"))
 
 
 def get_entity_graph(entity_pk: str, depth: int = 1, max_nodes: int = 50) -> dict:

@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from pegaladrao.models import (
+from tatu.models import (
     Parlamentar,
     Emenda,
     Empresa,
@@ -26,7 +26,7 @@ from pegaladrao.models import (
     TipoEmenda,
     SituacaoCadastral,
 )
-from pegaladrao.utils import (
+from tatu.utils import (
     get_env,
     get_s3_client,
     upload_to_s3,

@@ -202,16 +202,21 @@ export default function RankingPage() {
                   </div>
                   <div>
                     <p className="font-medium text-gray-900 truncate max-w-md">
-                      {item.razao_social || item.nome_fantasia}
+                      {item.razao_social || item.nome_fantasia || item.nome}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {item.uf} - {item.situacao}
+                      {item.total_recebido
+                        ? `R$ ${(item.total_recebido / 1e6).toFixed(2)}M recebidos`
+                        : item.situacao || ''
+                      }
+                      {item.num_parlamentares && ` • ${item.num_parlamentares} parlamentares`}
+                      {item.num_transacoes && ` • ${item.num_transacoes} transações`}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                   {item.alerts && item.alerts.length > 0 && (
-                    <span className="text-sm text-warning-600">
+                    <span className="text-sm text-orange-600 bg-orange-50 px-2 py-1 rounded">
                       {item.alerts.length} alerta{item.alerts.length > 1 ? 's' : ''}
                     </span>
                   )}

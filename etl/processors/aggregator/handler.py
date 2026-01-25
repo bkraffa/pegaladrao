@@ -18,7 +18,7 @@ from typing import Any
 
 import pandas as pd
 
-from pegaladrao.utils import (
+from tatu.utils import (
     get_env,
     get_s3_client,
     download_from_s3,

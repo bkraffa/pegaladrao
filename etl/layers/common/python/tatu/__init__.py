@@ -1,8 +1,8 @@
 """
-PegaLadrão - Common utilities and models for ETL pipeline.
+Tatu - Common utilities and models for ETL pipeline.
 """
 
-from pegaladrao.models import (
+from tatu.models import (
     Parlamentar,
     Emenda,
     Empresa,
@@ -14,7 +14,7 @@ from pegaladrao.models import (
     GraphNode,
     GraphEdge,
 )
-from pegaladrao.utils import (
+from tatu.utils import (
     normalize_cnpj,
     normalize_cpf,
     mask_cpf,

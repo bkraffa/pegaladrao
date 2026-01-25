@@ -14,32 +14,32 @@ const env = {
 };
 
 // Data Lake Stack (S3, Athena, Glue)
-const dataLakeStack = new DataLakeStack(app, 'PegaLadraoDataLake', {
+const dataLakeStack = new DataLakeStack(app, 'TatuDataLake', {
   env,
-  description: 'PegaLadrão Data Lake - S3, Athena, Glue Catalog',
+  description: 'Tatu Data Lake - S3, Athena, Glue Catalog',
 });
 
 // ETL Stack (Lambda, Step Functions, DynamoDB)
-const etlStack = new EtlStack(app, 'PegaLadraoEtl', {
+const etlStack = new EtlStack(app, 'TatuEtl', {
   env,
-  description: 'PegaLadrão ETL - Lambda functions and Step Functions',
+  description: 'Tatu ETL - Lambda functions and Step Functions',
   dataLakeBucket: dataLakeStack.dataLakeBucket,
 });
 etlStack.addDependency(dataLakeStack);
 
 // API Stack (API Gateway, Lambda)
-const apiStack = new ApiStack(app, 'PegaLadraoApi', {
+const apiStack = new ApiStack(app, 'TatuApi', {
   env,
-  description: 'PegaLadrão API - REST API for frontend',
+  description: 'Tatu API - REST API for frontend',
   graphTable: etlStack.graphTable,
   dataLakeBucket: dataLakeStack.dataLakeBucket,
 });
 apiStack.addDependency(etlStack);
 
 // Frontend Stack (S3, CloudFront)
-const frontendStack = new FrontendStack(app, 'PegaLadraoFrontend', {
+const frontendStack = new FrontendStack(app, 'TatuFrontend', {
   env,
-  description: 'PegaLadrão Frontend - Next.js hosted on CloudFront',
+  description: 'Tatu Frontend - Next.js hosted on CloudFront',
   apiUrl: apiStack.apiUrl,
 });
 frontendStack.addDependency(apiStack);

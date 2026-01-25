@@ -18,8 +18,8 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 
-from pegaladrao.models import FeaturesEmpresa, FeaturesParlamentar
-from pegaladrao.utils import (
+from tatu.models import FeaturesEmpresa, FeaturesParlamentar
+from tatu.utils import (
     get_env,
     download_from_s3,
     list_s3_objects,

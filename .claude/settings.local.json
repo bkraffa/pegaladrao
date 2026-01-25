@@ -6,7 +6,42 @@
       "Bash(python3 -m pip install:*)",
       "Bash(python3:*)",
       "Bash(curl:*)",
-      "Bash(TRANSPARENCIA_API_KEY=a2affff4a846d5803387f341e39a08cd python3:*)"
+      "Bash(TRANSPARENCIA_API_KEY=a2affff4a846d5803387f341e39a08cd python3:*)",
+      "Bash(find:*)",
+      "Bash(sort:*)",
+      "Bash(pkill:*)",
+      "Bash(git add:*)",
+      "Bash(git push:*)",
+      "Bash(source ~/.nvm/nvm.sh)",
+      "Bash(nvm use)",
+      "Bash(source ~/.bashrc)",
+      "Bash(fuser:*)",
+      "WebFetch(domain:portaldatransparencia.gov.br)",
+      "WebSearch",
+      "WebFetch(domain:www.gov.br)",
+      "Bash(wc:*)",
+      "Bash(ls:*)",
+      "Bash(done)",
+      "WebFetch(domain:github.com)",
+      "Bash(pip3 install:*)",
+      "Bash(sudo -S apt-get:*)",
+      "Bash(sudo -S apt-get install:*)",
+      "Bash(source venv/bin/activate)",
+      "Bash(playwright install:*)",
+      "Bash(python scripts/scrape_emendas.py:*)",
+      "Bash(npm run build:*)",
+      "Bash(aws sts get-caller-identity:*)"
     ]
+  },
+  "enabledPlugins": {
+    "everything-claude-code@everything-claude-code": true
+  },
+  "extraKnownMarketplaces": {
+    "everything-claude-code": {
+      "source": {
+        "source": "github",
+        "repo": "affaan-m/everything-claude-code"
+      }
+    }
   }
 }

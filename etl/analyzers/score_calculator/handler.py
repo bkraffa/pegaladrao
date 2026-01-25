@@ -17,8 +17,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from pegaladrao.models import RiskScore
-from pegaladrao.utils import (
+from tatu.models import RiskScore
+from tatu.utils import (
     get_env,
     get_dynamodb_table,
     download_from_s3,

@@ -1,5 +1,5 @@
 """
-Utility functions for PegaLadrão ETL pipeline.
+Utility functions for Tatu ETL pipeline.
 """
 
 import json
@@ -47,7 +47,7 @@ def get_dynamodb_resource():
 def get_dynamodb_table(table_name: str = None):
     """Get DynamoDB table resource."""
     if table_name is None:
-        table_name = os.environ.get("GRAPH_TABLE", "pegaladrao-graph")
+        table_name = os.environ.get("GRAPH_TABLE", "tatu-graph")
     return get_dynamodb_resource().Table(table_name)
 
 

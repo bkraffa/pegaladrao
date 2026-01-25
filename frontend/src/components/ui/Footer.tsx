@@ -9,15 +9,15 @@ export function Footer() {
           {/* About */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-2xl">🔍</span>
-              <span className="text-xl font-bold text-white">PegaLadrão</span>
+              <span className="text-2xl">🦡</span>
+              <span className="text-xl font-bold text-white">Tatu</span>
             </div>
             <p className="text-sm mb-4">
               Sistema open source de rastreamento e análise de emendas parlamentares
               brasileiras para identificar indícios de fraude e corrupção.
             </p>
             <a
-              href="https://github.com/pegaladrao/pegaladrao"
+              href="https://github.com/tatu-project/tatu"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm hover:text-white"

@@ -17,7 +17,7 @@ from typing import Any
 import networkx as nx
 import numpy as np
 
-from pegaladrao.utils import (
+from tatu.utils import (
     get_env,
     get_dynamodb_table,
     download_from_s3,

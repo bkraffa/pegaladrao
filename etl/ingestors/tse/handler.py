@@ -19,7 +19,7 @@ from typing import Any
 import pandas as pd
 import requests
 
-from pegaladrao.utils import get_env, upload_to_s3
+from tatu.utils import get_env, upload_to_s3
 
 logger = logging.getLogger()
 logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))

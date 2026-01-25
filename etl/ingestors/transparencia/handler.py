@@ -18,7 +18,7 @@ from typing import Any
 
 import requests
 
-from pegaladrao.utils import get_env, upload_to_s3, chunked
+from tatu.utils import get_env, upload_to_s3, chunked
 
 logger = logging.getLogger()
 logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
@@ -49,7 +49,7 @@ def get_api_key() -> str:
         import boto3
 
         client = boto3.client("secretsmanager")
-        response = client.get_secret_value(SecretId="pegaladrao/transparencia-api-key")
+        response = client.get_secret_value(SecretId="tatu/transparencia-api-key")
         return response["SecretString"]
     except Exception as e:
         logger.warning(f"Could not get API key from Secrets Manager: {e}")

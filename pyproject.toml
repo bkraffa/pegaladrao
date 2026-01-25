@@ -1,12 +1,12 @@
 [tool.poetry]
-name = "pegaladrao"
+name = "tatu"
 version = "0.1.0"
 description = "Sistema de rastreamento e análise de emendas parlamentares brasileiras"
-authors = ["PegaLadrão Contributors"]
+authors = ["Tatu Contributors"]
 license = "MIT"
 readme = "README.md"
 packages = [
-    { include = "pegaladrao", from = "etl/layers/common/python" }
+    { include = "tatu", from = "etl/layers/common/python" }
 ]
 
 [tool.poetry.dependencies]
@@ -66,4 +66,4 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-addopts = "-v --cov=pegaladrao --cov-report=term-missing"
+addopts = "-v --cov=tatu --cov-report=term-missing"

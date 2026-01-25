@@ -17,8 +17,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from pegaladrao.models import GraphNode, GraphEdge
-from pegaladrao.utils import (
+from tatu.models import GraphNode, GraphEdge
+from tatu.utils import (
     get_env,
     get_dynamodb_table,
     download_from_s3,

@@ -166,7 +166,7 @@ def lambda_handler(event: dict, context: Any) -> dict:
         path = event.get("path", "")
         path_params = event.get("pathParameters") or {}
 
-        bucket = os.environ.get("DATA_LAKE_BUCKET", "pegaladrao-data")
+        bucket = os.environ.get("DATA_LAKE_BUCKET", "tatu-data")
 
         # UF stats
         uf = path_params.get("uf")

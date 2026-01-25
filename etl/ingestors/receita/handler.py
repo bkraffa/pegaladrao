@@ -27,7 +27,7 @@ from typing import Any, Iterator
 import pandas as pd
 import requests
 
-from pegaladrao.utils import get_env, upload_to_s3, get_s3_client, chunked
+from tatu.utils import get_env, upload_to_s3, get_s3_client, chunked
 
 logger = logging.getLogger()
 logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))

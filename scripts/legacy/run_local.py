@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local runner for PegaLadrão ETL pipeline.
+Local runner for Tatu ETL pipeline.
 
 This script allows running the ETL pipeline locally without AWS infrastructure.
 """
@@ -20,18 +20,18 @@ LAYER_PATH = PROJECT_DIR / "etl" / "layers" / "common" / "python"
 sys.path.insert(0, str(LAYER_PATH))
 
 # Patch utils for local storage before importing handlers
-from pegaladrao.local_storage import patch_utils_for_local
+from tatu.local_storage import patch_utils_for_local
 patch_utils_for_local()
 
 # Set data directory
-os.environ["PEGALADRAO_DATA_DIR"] = str(PROJECT_DIR / "data")
+os.environ["TATU_DATA_DIR"] = str(PROJECT_DIR / "data")
 
 # Configure logging
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
-logger = logging.getLogger("pegaladrao.runner")
+logger = logging.getLogger("tatu.runner")
 
 
 def run_ingestor(source: str, **kwargs) -> dict:
@@ -238,7 +238,7 @@ def cmd_pipeline(args):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="PegaLadrão ETL Local Runner",
+        description="Tatu ETL Local Runner",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

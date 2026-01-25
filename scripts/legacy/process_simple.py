@@ -140,22 +140,37 @@ def normalize_emendas() -> Dict:
         log("No emendas data found", "WARN")
         return {"total": 0}
 
+    # Get only the most recent file per year to avoid duplicates
+    files_by_year = {}
     for file_path in list_json_files(emendas_dir):
+        name = file_path.stem
+        parts = name.split("_")
+        if len(parts) >= 2:
+            year = parts[1]
+            files_by_year[year] = file_path  # Last one wins (most recent)
+
+    for year, file_path in files_by_year.items():
         data = load_json(file_path)
         for item in data:
+            # Parse valor (can be string with comma as decimal separator)
+            valor_emp = item.get("valorEmpenhado", "0")
+            if isinstance(valor_emp, str):
+                valor_emp = valor_emp.replace(".", "").replace(",", ".")
+            try:
+                valor_empenhado = float(valor_emp)
+            except:
+                valor_empenhado = 0
+
             emendas.append({
                 "id": str(item.get("codigoEmenda", item.get("codigo", ""))),
                 "tipo": item.get("tipoEmenda", "individual"),
-                "autor_id": str(item.get("codigoAutor", "")),
-                "autor_nome": item.get("nomeAutor", ""),
-                "partido": item.get("siglaPartido", ""),
-                "uf": item.get("siglaUF", ""),
-                "valor_empenhado": float(item.get("valorEmpenhado", 0) or 0),
-                "valor_liquidado": float(item.get("valorLiquidado", 0) or 0),
-                "valor_pago": float(item.get("valorPago", 0) or 0),
+                "autor": item.get("autor", item.get("nomeAutor", "")),
+                "autor_nome": item.get("nomeAutor", item.get("autor", "")),
+                "funcao": item.get("funcao", ""),
+                "subfuncao": item.get("subfuncao", ""),
+                "localidade": item.get("localidadeDoGasto", ""),
+                "valor_empenhado": valor_empenhado,
                 "ano": int(item.get("ano", 0)),
-                "objeto": item.get("objeto", ""),
-                "municipio_destino": item.get("nomeMunicipio", ""),
             })
 
     if emendas:
@@ -166,12 +181,51 @@ def normalize_emendas() -> Dict:
     return {"total": 0}
 
 
+def normalize_despesas() -> Dict:
+    """Normalize despesas (gastos parlamentares)."""
+    log("Normalizing despesas...")
+
+    despesas = []
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    despesas_dir = DATA_DIR / "raw" / "camara" / "despesas"
+    if not despesas_dir.exists():
+        log("No despesas data found", "WARN")
+        return {"total": 0}
+
+    for file_path in list_json_files(despesas_dir):
+        data = load_json(file_path)
+        for item in data:
+            valor = item.get("valorDocumento", 0) or 0
+            if isinstance(valor, str):
+                valor = float(valor.replace(",", "."))
+
+            despesas.append({
+                "id": f"{item.get('deputadoId')}_{item.get('numDocumento', '')}_{item.get('dataDocumento', '')}",
+                "deputado_id": item.get("deputadoId"),
+                "tipo": item.get("tipoDespesa", ""),
+                "fornecedor_nome": item.get("nomeFornecedor", ""),
+                "fornecedor_cnpj_cpf": item.get("cnpjCpfFornecedor", ""),
+                "valor": valor,
+                "data": item.get("dataDocumento", ""),
+                "ano": item.get("ano", 0),
+                "mes": item.get("mes", 0),
+            })
+
+    if despesas:
+        path = DATA_DIR / "processed" / "despesas" / f"despesas_{timestamp}.json"
+        save_json(despesas, path)
+        return {"total": len(despesas), "path": str(path)}
+
+    return {"total": 0}
+
+
 # ============================================================================
 # GRAPH BUILDING
 # ============================================================================
 
 def build_graph() -> Dict:
-    """Build a simple graph from processed data."""
+    """Build a comprehensive graph from all processed data."""
     log("Building graph...")
 
     graph = {
@@ -181,12 +235,14 @@ def build_graph() -> Dict:
             "parlamentares": 0,
             "municipios": 0,
             "emendas": 0,
+            "fornecedores": 0,
             "edges": 0,
         }
     }
 
     # Node index for quick lookup
     node_index = {}
+    parlamentar_by_name = {}  # For matching emendas by name
 
     # Add parlamentares as nodes
     for file_path in list_json_files(DATA_DIR / "processed" / "parlamentares"):
@@ -204,6 +260,15 @@ def build_graph() -> Dict:
             graph["nodes"].append(node)
             node_index[node_id] = len(graph["nodes"]) - 1
             graph["stats"]["parlamentares"] += 1
+
+            # Index by name for matching
+            name_key = p["nome"].upper().strip()
+            parlamentar_by_name[name_key] = node_id
+
+            # Also try to match by numeric ID
+            dep_id = p["id"].replace("DEP_", "").replace("SEN_", "")
+            node_index[f"DEP_{dep_id}"] = node_id
+            node_index[dep_id] = node_id
 
     # Add municipios as nodes
     for file_path in list_json_files(DATA_DIR / "processed" / "municipios"):
@@ -231,31 +296,76 @@ def build_graph() -> Dict:
                 node = {
                     "id": emenda_id,
                     "type": "EMENDA",
-                    "label": f"Emenda {e['id']} - {e['tipo']}",
+                    "label": f"Emenda {e['tipo']}",
                     "valor": e["valor_empenhado"],
                     "ano": e["ano"],
-                    "autor_nome": e["autor_nome"],
+                    "autor": e.get("autor", ""),
+                    "funcao": e.get("funcao", ""),
+                    "localidade": e.get("localidade", ""),
                 }
                 graph["nodes"].append(node)
                 node_index[emenda_id] = len(graph["nodes"]) - 1
                 graph["stats"]["emendas"] += 1
 
                 # Edge: Parlamentar -> Emenda (AUTOR)
-                autor_id = e.get("autor_id")
-                if autor_id:
-                    # Try to find the parlamentar
-                    parlamentar_node_id = f"PARLAMENTAR#DEP_{autor_id}"
-                    if parlamentar_node_id not in node_index:
-                        parlamentar_node_id = f"PARLAMENTAR#SEN_{autor_id}"
+                autor_nome = e.get("autor", e.get("autor_nome", "")).upper().strip()
+                if autor_nome and autor_nome in parlamentar_by_name:
+                    parlamentar_node_id = parlamentar_by_name[autor_nome]
+                    graph["edges"].append({
+                        "source": parlamentar_node_id,
+                        "target": emenda_id,
+                        "type": "AUTOR_EMENDA",
+                        "valor": e["valor_empenhado"],
+                    })
+                    graph["stats"]["edges"] += 1
 
-                    if parlamentar_node_id in node_index:
-                        graph["edges"].append({
+    # Add fornecedores and despesas
+    despesas_dir = DATA_DIR / "processed" / "despesas"
+    if despesas_dir.exists():
+        fornecedores_index = {}
+        parlamentar_fornecedor_edges = {}  # Aggregate edges
+
+        for file_path in list_json_files(despesas_dir):
+            data = load_json(file_path)
+            for d in data:
+                cnpj_cpf = d.get("fornecedor_cnpj_cpf", "").strip()
+                if not cnpj_cpf:
+                    continue
+
+                # Add fornecedor node if not exists
+                fornecedor_id = f"FORNECEDOR#{cnpj_cpf}"
+                if fornecedor_id not in node_index:
+                    node = {
+                        "id": fornecedor_id,
+                        "type": "FORNECEDOR",
+                        "label": d.get("fornecedor_nome", cnpj_cpf)[:50],
+                        "cnpj_cpf": cnpj_cpf,
+                    }
+                    graph["nodes"].append(node)
+                    node_index[fornecedor_id] = len(graph["nodes"]) - 1
+                    graph["stats"]["fornecedores"] += 1
+
+                # Create edge: Parlamentar -> Fornecedor (aggregate)
+                dep_id = str(d.get("deputado_id", ""))
+                parlamentar_node_id = node_index.get(dep_id) or node_index.get(f"DEP_{dep_id}")
+
+                if parlamentar_node_id and isinstance(parlamentar_node_id, str):
+                    edge_key = f"{parlamentar_node_id}|{fornecedor_id}"
+                    if edge_key not in parlamentar_fornecedor_edges:
+                        parlamentar_fornecedor_edges[edge_key] = {
                             "source": parlamentar_node_id,
-                            "target": emenda_id,
-                            "type": "AUTOR",
-                            "valor": e["valor_empenhado"],
-                        })
-                        graph["stats"]["edges"] += 1
+                            "target": fornecedor_id,
+                            "type": "PAGOU",
+                            "valor_total": 0,
+                            "num_transacoes": 0,
+                        }
+                    parlamentar_fornecedor_edges[edge_key]["valor_total"] += d.get("valor", 0)
+                    parlamentar_fornecedor_edges[edge_key]["num_transacoes"] += 1
+
+        # Add aggregated edges
+        for edge in parlamentar_fornecedor_edges.values():
+            graph["edges"].append(edge)
+            graph["stats"]["edges"] += 1
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = DATA_DIR / "graph" / f"graph_{timestamp}.json"
@@ -387,6 +497,7 @@ Examples:
         results["parlamentares"] = normalize_parlamentares()
         results["municipios"] = normalize_municipios()
         results["emendas"] = normalize_emendas()
+        results["despesas"] = normalize_despesas()
 
     if args.all or args.graph:
         log("=" * 60)

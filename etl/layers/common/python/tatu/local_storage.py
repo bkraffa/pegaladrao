@@ -16,7 +16,7 @@ DATA_DIR = Path(__file__).parent.parent.parent.parent.parent.parent / "data"
 
 def get_local_data_dir() -> Path:
     """Get the local data directory path."""
-    data_dir = os.environ.get("PEGALADRAO_DATA_DIR")
+    data_dir = os.environ.get("TATU_DATA_DIR")
     if data_dir:
         return Path(data_dir)
     return DATA_DIR
@@ -193,7 +193,7 @@ def patch_utils_for_local():
     Patch the utils module to use local storage instead of AWS.
     Call this at the beginning of local scripts.
     """
-    from pegaladrao import utils
+    from tatu import utils
 
     utils.upload_to_s3 = upload_to_local
     utils.download_from_s3 = download_from_local
@@ -207,7 +207,7 @@ def patch_utils_for_local():
     def local_get_env(key: str, default: str = None) -> str:
         local_defaults = {
             "DATA_LAKE_BUCKET": "local",
-            "GRAPH_TABLE": "pegaladrao-graph",
+            "GRAPH_TABLE": "tatu-graph",
         }
         return os.environ.get(key, local_defaults.get(key, default))
 

@@ -1,9 +1,9 @@
 #!/bin/bash
-# Setup script for PegaLadrão local development
+# Setup script for Tatu local development
 
 set -e
 
-echo "=== PegaLadrão Setup ==="
+echo "=== Tatu Setup ==="
 
 # Check Python version
 PYTHON_VERSION=$(python3 --version 2>&1 | cut -d' ' -f2 | cut -d'.' -f1,2)
@@ -38,7 +38,7 @@ poetry install
 if [ ! -f .env ]; then
     echo "Creating .env file..."
     cat > .env << 'EOF'
-# PegaLadrão Environment Configuration
+# Tatu Environment Configuration
 
 # Portal da Transparência API Key (get from: https://api.portaldatransparencia.gov.br/)
 TRANSPARENCIA_API_KEY=
@@ -47,7 +47,7 @@ TRANSPARENCIA_API_KEY=
 LOG_LEVEL=INFO
 
 # Local data directory (optional, defaults to ./data)
-# PEGALADRAO_DATA_DIR=/path/to/data
+# TATU_DATA_DIR=/path/to/data
 EOF
     echo ".env file created. Please add your TRANSPARENCIA_API_KEY."
 fi

@@ -1,6 +1,6 @@
 {
-  "name": "pegaladrao-frontend",
-  "version": "0.1.0",
+  "name": "tatu-frontend",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,9 +15,14 @@
     "react-dom": "^18.2.0",
     "react-force-graph-2d": "^1.25.0",
     "recharts": "^2.12.0",
+    "@nivo/sankey": "^0.84.0",
+    "@nivo/bar": "^0.84.0",
+    "@nivo/pie": "^0.84.0",
+    "@nivo/core": "^0.84.0",
     "lucide-react": "^0.321.0",
     "clsx": "^2.1.0",
-    "tailwind-merge": "^2.2.0"
+    "tailwind-merge": "^2.2.0",
+    "framer-motion": "^11.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
