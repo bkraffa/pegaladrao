@@ -299,22 +299,24 @@ class BatchScraper:
         print(f"Estimated time: 8-12 hours")
         print(f"{'='*60}")
 
-        # Load all parlamentares
-        deputados_file = DATA_DIR / "raw" / "camara" / "deputados" / "deputados.json"
-        senadores_file = DATA_DIR / "raw" / "senado" / "senadores" / "senadores.json"
+        # Extract parlamentares from downloaded emendas files
+        parlamentares = set()
+        emendas_dir = DATA_DIR / "raw" / "transparencia" / "emendas"
 
-        parlamentares = []
+        # Look for all emendas JSON files (with or without timestamps)
+        for emendas_file in emendas_dir.glob("emendas_*.json"):
+            print(f"[INFO] Extracting parlamentares from {emendas_file.name}...")
+            try:
+                with open(emendas_file, 'r', encoding='utf-8') as f:
+                    emendas = json.load(f)
+                    for emenda in emendas:
+                        autor = emenda.get('nomeAutor') or emenda.get('autor')
+                        if autor and not autor.startswith('BANCADA'):
+                            parlamentares.add(autor)
+            except Exception as e:
+                print(f"[WARN] Error reading {emendas_file}: {e}")
 
-        if deputados_file.exists():
-            with open(deputados_file, 'r') as f:
-                data = json.load(f)
-                parlamentares.extend([d.get('nome') for d in data.get('dados', [])])
-
-        if senadores_file.exists():
-            with open(senadores_file, 'r') as f:
-                data = json.load(f)
-                parlamentares.extend([s.get('NomeParlamentar') for s in data.get('ListaParlamentarEmExercicio', {}).get('Parlamentares', {}).get('Parlamentar', [])])
-
+        parlamentares = list(parlamentares)
         print(f"[INFO] Found {len(parlamentares)} parlamentares")
 
         for i, nome in enumerate(parlamentares):
